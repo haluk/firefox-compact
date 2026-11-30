@@ -79,5 +79,16 @@ rm "$C/extensions/@testpilot-containers.xpi"                     # user removed 
 ./install.sh -u "$C" >/dev/null || fail "uninstall add-ons"
 [ "$(ls "$C/extensions")" = uBlock0@raymondhill.net.xpi ] && [ "$(cat "$C/extensions/uBlock0@raymondhill.net.xpi")" = own ] || fail "uninstall touched the user's add-on or left ours"
 
+# unreadable profiles.ini: fall back to installs.ini; neither readable: a clear error, not an awk one
+if [ "$(id -u)" -ne 0 ]; then
+	ini; printf '%s\n' '[Install1]' 'Default=Profiles/bbb.default' > "$FIREFOX_DIR/installs.ini"
+	chmod 000 "$FIREFOX_DIR/profiles.ini"
+	[ "$(./install.sh -u 2>&1)" = "nothing to remove in $B" ] || fail "installs.ini fallback"
+	chmod 000 "$FIREFOX_DIR/installs.ini"
+	./install.sh 2>&1 | grep -q '^awk' && fail "awk error when no ini is readable"
+	./install.sh >/dev/null 2>&1 && fail "accepted no readable ini"
+	chmod 644 "$FIREFOX_DIR/profiles.ini" "$FIREFOX_DIR/installs.ini"
+fi
+
 if command -v shellcheck >/dev/null; then shellcheck install.sh tests/test.sh || fail shellcheck; fi
 [ "$fails" -eq 0 ] && echo "PASS"

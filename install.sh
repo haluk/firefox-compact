@@ -19,6 +19,7 @@ copy-plaintext           copyplaintext@eros.man
 private-relay            private-relay@firefox.com
 bonjourr-startpage       {4f391a9e-8717-4ba6-a5b1-488a34931fcb}
 zoho-annotator           {d4504156-6a58-4503-86b5-2f9a773844e4}
+creasenote               creasenote@creasenote.app
 '
 amo="${AMO_URL:-https://addons.mozilla.org}"
 repo="$(cd "$(dirname "$0")" && pwd)"
@@ -29,10 +30,17 @@ die() { echo "error: $*" >&2; exit 1; }
 
 # profiles.ini -> "name<TAB>path<TAB>Default" per profile, "@install<TAB>path" per install
 profiles() {
-	f="$ffdir/profiles.ini"
-	# installs.ini lists the default profile too; use it when profiles.ini is unreadable (macOS can block it).
-	{ [ -f "$f" ] && : <"$f"; } 2>/dev/null || f="$ffdir/installs.ini"
-	[ -f "$f" ] || die "no profiles.ini in $ffdir (set FIREFOX_DIR)"
+	# installs.ini lists the default profile too; use it when profiles.ini is unreadable.
+	for f in "$ffdir/profiles.ini" "$ffdir/installs.ini" ""; do
+		{ [ -f "$f" ] && : <"$f"; } 2>/dev/null && break
+	done
+	if [ -z "$f" ]; then
+		[ -f "$ffdir/profiles.ini" ] || die "no profiles.ini in $ffdir (set FIREFOX_DIR)"
+		[ "$(uname -s)" = Darwin ] && die "macOS blocks this terminal from reading $ffdir.
+Allow it in System Settings > Privacy & Security > Full Disk Access (or App Management /
+\"access data from other apps\"), then quit and reopen the terminal and run this again."
+		die "cannot read $ffdir/profiles.ini"
+	fi
 	awk -v base="$ffdir" -v inst="${f##*/}" '
 	function out() { if (p != "") print (s ~ /^\[Install/ || inst == "installs.ini" ? "@install" : n) "\t" (r == "0" || p ~ /^\// ? p : base "/" p) "\t" d; n = p = d = ""; r = 1 }
 	{ sub(/\r$/, "") }

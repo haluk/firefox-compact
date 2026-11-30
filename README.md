@@ -61,6 +61,7 @@ removes only the ones it added. Edit the list at the top of `install.sh`.
 - [Firefox Relay](https://addons.mozilla.org/firefox/addon/private-relay/): email masks to hide your real address.
 - [Bonjourr](https://addons.mozilla.org/firefox/addon/bonjourr-startpage/): minimalist new tab page.
 - [Zoho Annotator](https://addons.mozilla.org/firefox/addon/zoho-annotator/): highlight and annotate pages.
+- [Creasenote](https://addons.mozilla.org/firefox/addon/creasenote/): bookmark moments in YouTube videos, with an optional note.
 
 ## Everyday use
 
